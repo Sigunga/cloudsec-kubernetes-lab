@@ -1,3 +1,8 @@
 services:
   cloudsec-scanner:
     build: ./scanner
+    environment:
+      - AWS_PROFILE=default
+      - AWS_REGION=us-east-1
+    volumes:
+      - ~/.aws:/root/.aws:ro
