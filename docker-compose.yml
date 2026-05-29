@@ -1,0 +1,3 @@
+services:
+  cloudsec-scanner:
+    build: ./scanner
