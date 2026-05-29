@@ -53,13 +53,26 @@ def scan_security_groups():
         print("[PASS] No publicly exposed security group rules found.")
         return
 
+    critical_count = 0
+    high_count = 0
+
     for finding in findings:
+        if finding["severity"] == "CRITICAL":
+            critical_count += 1
+        elif finding["severity"] == "HIGH":
+            high_count += 1
+
         print(f"[{finding['severity']}] {finding['issue']}")
         print(f"Resource: {finding['resource']} ({finding['group_name']})")
         print(f"Protocol: {finding['protocol']}")
         print(f"MITRE: {finding['mitre']}")
         print(f"Status: {finding['status']}")
         print("-" * 50)
+
+    print("\nScan Summary")
+    print(f"Critical findings: {critical_count}")
+    print(f"High findings: {high_count}")
+    print(f"Total findings: {len(findings)}")
 
 if __name__ == "__main__":
     scan_security_groups()
