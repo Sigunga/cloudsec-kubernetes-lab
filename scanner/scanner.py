@@ -122,6 +122,67 @@ def scan_s3_buckets():
         print(f"MITRE: {finding['mitre']}")
         print("-" * 50)
 
+def scan_iam_policies():
+
+    print("\n[SCAN] Checking IAM policies...\n")
+
+    iam = boto3.client("iam")
+
+    findings = []
+
+    paginator = iam.get_paginator("list_policies")
+
+    for page in paginator.paginate(Scope="Local"):
+
+        for policy in page["Policies"]:
+
+            policy_arn = policy["Arn"]
+
+            try:
+
+                version = iam.get_policy(
+                    PolicyArn=policy_arn
+                )["Policy"]["DefaultVersionId"]
+
+                document = iam.get_policy_version(
+                    PolicyArn=policy_arn,
+                    VersionId=version
+                )["PolicyVersion"]["Document"]
+
+                statements = document.get("Statement", [])
+
+                if not isinstance(statements, list):
+                    statements = [statements]
+
+                for statement in statements:
+
+                    actions = statement.get("Action")
+                    resources = statement.get("Resource")
+
+                    if actions == "*" and resources == "*":
+
+                        findings.append({
+                            "severity": "CRITICAL",
+                            "resource": policy["PolicyName"],
+                            "issue": "Wildcard IAM policy detected",
+                            "mitre": "T1098 - Account Manipulation"
+                        })
+
+            except Exception:
+                continue
+
+    if not findings:
+        print("[PASS] No wildcard IAM policies found.")
+        return
+
+    for finding in findings:
+
+        print(f"[{finding['severity']}] {finding['issue']}")
+        print(f"Policy: {finding['resource']}")
+        print(f"MITRE: {finding['mitre']}")
+        print("-" * 50)
+
 if __name__ == "__main__":
     scan_security_groups()
     scan_s3_buckets()
+    scan_iam_policies()
