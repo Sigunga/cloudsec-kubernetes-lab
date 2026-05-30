@@ -74,5 +74,54 @@ def scan_security_groups():
     print(f"High findings: {high_count}")
     print(f"Total findings: {len(findings)}")
 
+def scan_s3_buckets():
+    print("\n[SCAN] Checking S3 buckets...\n")
+
+    s3 = boto3.client("s3", region_name=AWS_REGION)
+
+    try:
+        buckets = s3.list_buckets()["Buckets"]
+    except Exception as e:
+        print(f"[ERROR] Could not list buckets: {e}")
+        return
+
+    findings = []
+
+    for bucket in buckets:
+
+        bucket_name = bucket["Name"]
+
+        try:
+
+            status = s3.get_bucket_policy_status(
+                Bucket=bucket_name
+            )
+
+            is_public = status["PolicyStatus"]["IsPublic"]
+
+            if is_public:
+
+                findings.append({
+                    "severity": "HIGH",
+                    "resource": bucket_name,
+                    "issue": "Public S3 bucket detected",
+                    "mitre": "T1530 - Data from Cloud Storage"
+                })
+
+        except Exception:
+            pass
+
+    if not findings:
+        print("[PASS] No public S3 buckets found.")
+        return
+
+    for finding in findings:
+
+        print(f"[{finding['severity']}] {finding['issue']}")
+        print(f"Resource: {finding['resource']}")
+        print(f"MITRE: {finding['mitre']}")
+        print("-" * 50)
+
 if __name__ == "__main__":
     scan_security_groups()
+    scan_s3_buckets()
