@@ -9,3 +9,7 @@ output "public_subnet_id" {
 output "intentionally_exposed_security_group_id" {
   value = aws_security_group.intentionally_exposed_sg.id
 }
+
+output "public_s3_bucket_name" {
+  value = aws_s3_bucket.public_bucket.bucket
+}
