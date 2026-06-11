@@ -1,11 +1,11 @@
 {
-  "scan_time": "2026-06-11T22:17:16.873270+00:00",
+  "scan_time": "2026-06-11T23:53:01.180081+00:00",
   "total_findings": 10,
   "critical_findings": 2,
   "high_findings": 8,
   "findings": [
     {
-      "timestamp": "2026-06-11T22:17:15.382942+00:00",
+      "timestamp": "2026-06-11T23:52:59.503037+00:00",
       "severity": "CRITICAL",
       "resource_type": "Security Group",
       "resource": "sg-0e960ab5b629c7169 (hw2stack-ECE4150Lab2SecurityGroup-mZdky14YuXJH)",
@@ -14,7 +14,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382960+00:00",
+      "timestamp": "2026-06-11T23:52:59.503054+00:00",
       "severity": "HIGH",
       "resource_type": "Security Group",
       "resource": "sg-0e960ab5b629c7169 (hw2stack-ECE4150Lab2SecurityGroup-mZdky14YuXJH)",
@@ -23,7 +23,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382964+00:00",
+      "timestamp": "2026-06-11T23:52:59.503058+00:00",
       "severity": "HIGH",
       "resource_type": "Security Group",
       "resource": "sg-0e960ab5b629c7169 (hw2stack-ECE4150Lab2SecurityGroup-mZdky14YuXJH)",
@@ -32,7 +32,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382966+00:00",
+      "timestamp": "2026-06-11T23:52:59.503060+00:00",
       "severity": "HIGH",
       "resource_type": "Security Group",
       "resource": "sg-0e960ab5b629c7169 (hw2stack-ECE4150Lab2SecurityGroup-mZdky14YuXJH)",
@@ -41,7 +41,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382969+00:00",
+      "timestamp": "2026-06-11T23:52:59.503062+00:00",
       "severity": "CRITICAL",
       "resource_type": "Security Group",
       "resource": "sg-0fb1113acd890ba93 (hw3stack-ECE4150Lab2SecurityGroup-bBchF3gFLCVa)",
@@ -50,7 +50,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382970+00:00",
+      "timestamp": "2026-06-11T23:52:59.503064+00:00",
       "severity": "HIGH",
       "resource_type": "Security Group",
       "resource": "sg-0fb1113acd890ba93 (hw3stack-ECE4150Lab2SecurityGroup-bBchF3gFLCVa)",
@@ -59,7 +59,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:15.382972+00:00",
+      "timestamp": "2026-06-11T23:52:59.503065+00:00",
       "severity": "HIGH",
       "resource_type": "Security Group",
       "resource": "sg-0fb1113acd890ba93 (hw3stack-ECE4150Lab2SecurityGroup-bBchF3gFLCVa)",
@@ -68,7 +68,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:16.271752+00:00",
+      "timestamp": "2026-06-11T23:53:00.091913+00:00",
       "severity": "HIGH",
       "resource_type": "S3 Bucket",
       "resource": "photobucket-sigunga-4150-2002",
@@ -77,7 +77,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:16.392831+00:00",
+      "timestamp": "2026-06-11T23:53:00.603281+00:00",
       "severity": "HIGH",
       "resource_type": "S3 Bucket",
       "resource": "photobucket2-sigunga-4150",
@@ -86,7 +86,7 @@
       "status": "FAILED"
     },
     {
-      "timestamp": "2026-06-11T22:17:16.521645+00:00",
+      "timestamp": "2026-06-11T23:53:00.762273+00:00",
       "severity": "HIGH",
       "resource_type": "S3 Bucket",
       "resource": "staticwebsite-sigunga-4150-2002",
