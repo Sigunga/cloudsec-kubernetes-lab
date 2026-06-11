@@ -3,62 +3,126 @@ from botocore.exceptions import ClientError
 
 AWS_REGION = "us-east-1"
 TARGET_GROUP_NAME = "cloudsec-lab-intentionally-exposed-sg"
+TARGET_BUCKET_PREFIX = "cloudsec-lab-public-bucket"
 
 print("CloudSec Remediator starting...\n")
-print(f"[SAFE MODE] Only remediating security group: {TARGET_GROUP_NAME}\n")
 
 ec2 = boto3.client("ec2", region_name=AWS_REGION)
+s3 = boto3.client("s3", region_name=AWS_REGION)
 
-response = ec2.describe_security_groups()
 
-remediated_count = 0
+def remediate_security_group():
+    print(f"[SAFE MODE] Only remediating security group: {TARGET_GROUP_NAME}\n")
 
-for sg in response["SecurityGroups"]:
-    group_id = sg["GroupId"]
-    group_name = sg.get("GroupName", "Unknown")
+    response = ec2.describe_security_groups()
+    remediated_count = 0
 
-    if group_name != TARGET_GROUP_NAME:
-        continue
+    for sg in response["SecurityGroups"]:
+        group_id = sg["GroupId"]
+        group_name = sg.get("GroupName", "Unknown")
 
-    print(f"[TARGET] Found lab security group: {group_id} ({group_name})")
-
-    for rule in sg.get("IpPermissions", []):
-        public_ranges = [
-            ip_range
-            for ip_range in rule.get("IpRanges", [])
-            if ip_range.get("CidrIp") == "0.0.0.0/0"
-        ]
-
-        if not public_ranges:
+        if group_name != TARGET_GROUP_NAME:
             continue
 
-        permission_to_remove = {
-            "IpProtocol": rule["IpProtocol"],
-            "IpRanges": public_ranges,
-        }
+        print(f"[TARGET] Found lab security group: {group_id} ({group_name})")
 
-        if "FromPort" in rule:
-            permission_to_remove["FromPort"] = rule["FromPort"]
+        for rule in sg.get("IpPermissions", []):
+            public_ranges = [
+                ip_range
+                for ip_range in rule.get("IpRanges", [])
+                if ip_range.get("CidrIp") == "0.0.0.0/0"
+            ]
 
-        if "ToPort" in rule:
-            permission_to_remove["ToPort"] = rule["ToPort"]
+            if not public_ranges:
+                continue
+
+            permission_to_remove = {
+                "IpProtocol": rule["IpProtocol"],
+                "IpRanges": public_ranges,
+            }
+
+            if "FromPort" in rule:
+                permission_to_remove["FromPort"] = rule["FromPort"]
+
+            if "ToPort" in rule:
+                permission_to_remove["ToPort"] = rule["ToPort"]
+
+            try:
+                ec2.revoke_security_group_ingress(
+                    GroupId=group_id,
+                    IpPermissions=[permission_to_remove],
+                )
+
+                print("[REMEDIATED] Removed public inbound rule")
+                print(f"Resource: {group_id}")
+                print(f"Port: {permission_to_remove.get('FromPort', 'ALL')}")
+                print(f"Protocol: {permission_to_remove['IpProtocol']}")
+                print("-" * 50)
+
+                remediated_count += 1
+
+            except ClientError as e:
+                print(f"[ERROR] Could not remediate rule on {group_id}: {e}")
+
+    print("\nSecurity Group Remediation Summary")
+    print(f"Rules remediated: {remediated_count}")
+
+
+def remediate_s3_bucket():
+    print(f"\n[SAFE MODE] Only remediating S3 buckets starting with: {TARGET_BUCKET_PREFIX}\n")
+
+    remediated_count = 0
+
+    try:
+        buckets = s3.list_buckets()["Buckets"]
+    except ClientError as e:
+        print(f"[ERROR] Could not list buckets: {e}")
+        return
+
+    for bucket in buckets:
+        bucket_name = bucket["Name"]
+
+        if not bucket_name.startswith(TARGET_BUCKET_PREFIX):
+            continue
+
+        print(f"[TARGET] Found lab public bucket: {bucket_name}")
 
         try:
-            ec2.revoke_security_group_ingress(
-                GroupId=group_id,
-                IpPermissions=[permission_to_remove],
+            s3.put_public_access_block(
+                Bucket=bucket_name,
+                PublicAccessBlockConfiguration={
+                    "BlockPublicAcls": True,
+                    "IgnorePublicAcls": True,
+                    "BlockPublicPolicy": True,
+                    "RestrictPublicBuckets": True,
+                },
             )
 
-            print("[REMEDIATED] Removed public inbound rule")
-            print(f"Resource: {group_id}")
-            print(f"Port: {permission_to_remove.get('FromPort', 'ALL')}")
-            print(f"Protocol: {permission_to_remove['IpProtocol']}")
-            print("-" * 50)
+            print("[REMEDIATED] Enabled S3 Block Public Access")
+            print(f"Resource: {bucket_name}")
 
+        except ClientError as e:
+            print(f"[ERROR] Could not enable Block Public Access on {bucket_name}: {e}")
+
+        try:
+            s3.delete_bucket_policy(Bucket=bucket_name)
+            print("[REMEDIATED] Deleted public bucket policy")
+            print("-" * 50)
             remediated_count += 1
 
         except ClientError as e:
-            print(f"[ERROR] Could not remediate rule on {group_id}: {e}")
+            error_code = e.response["Error"]["Code"]
 
-print("\nRemediation Summary")
-print(f"Rules remediated: {remediated_count}")
+            if error_code == "NoSuchBucketPolicy":
+                print("[INFO] No bucket policy found to delete")
+                print("-" * 50)
+            else:
+                print(f"[ERROR] Could not delete bucket policy on {bucket_name}: {e}")
+
+    print("\nS3 Remediation Summary")
+    print(f"Buckets remediated: {remediated_count}")
+
+
+if __name__ == "__main__":
+    remediate_security_group()
+    remediate_s3_bucket()
