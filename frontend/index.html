@@ -79,6 +79,9 @@
             font-size: 14px;
         }
 
+        .risk {
+            background: #7f1d1d;
+        }
     </style>
 </head>
 <body>
@@ -106,6 +109,11 @@
     <div class="card scan-time">
         <h3>Last Scan</h3>
         <p id="scanTime">--</p>
+    </div>
+
+    <div class="card risk">
+        <h3>Risk Score</h3>
+        <p id="riskScore">0</p>
     </div>
 </div>
 
@@ -139,6 +147,13 @@ async function loadDashboard() {
 
     document.getElementById("totalCount").textContent =
         summary.total_findings;
+
+
+    const riskScore =
+        (summary.critical_findings * 10) +
+        (summary.high_findings * 3);
+
+    document.getElementById("riskScore").textContent = riskScore;
 
     const scanDate = new Date(summary.scan_time);
 
