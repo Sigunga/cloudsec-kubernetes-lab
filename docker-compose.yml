@@ -6,6 +6,7 @@ services:
       - AWS_REGION=us-east-1
     volumes:
       - ~/.aws:/root/.aws:ro
+      - ./findings:/app/findings
 
   cloudsec-remediator:
     build: ./remediator
