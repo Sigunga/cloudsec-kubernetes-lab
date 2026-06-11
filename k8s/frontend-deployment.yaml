@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: cloudsec-kubernetes-lab-frontend:v4
+          image: cloudsec-kubernetes-lab-frontend:v5
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
