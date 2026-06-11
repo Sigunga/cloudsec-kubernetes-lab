@@ -2,11 +2,19 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 FINDINGS_PATH = Path("/app/findings/findings.json")
 
 app = FastAPI(title="CloudSec Dashboard API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def load_findings():
     if not FINDINGS_PATH.exists():

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CloudSec Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        th {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<h1>CloudSec Dashboard</h1>
+
+<h2>Summary</h2>
+<div id="summary"></div>
+
+<h2>Findings</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Severity</th>
+            <th>Resource Type</th>
+            <th>Resource</th>
+            <th>Issue</th>
+            <th>MITRE</th>
+        </tr>
+    </thead>
+    <tbody id="findingsTable"></tbody>
+</table>
+
+<script>
+
+async function loadDashboard() {
+
+    const summary = await fetch("http://localhost:8000/summary")
+        .then(res => res.json());
+
+    document.getElementById("summary").innerHTML = `
+        Critical Findings: ${summary.critical_findings}<br>
+        High Findings: ${summary.high_findings}<br>
+        Total Findings: ${summary.total_findings}
+    `;
+
+    const findings = await fetch("http://localhost:8000/findings")
+        .then(res => res.json());
+
+    const table = document.getElementById("findingsTable");
+
+    findings.findings.forEach(finding => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${finding.severity}</td>
+            <td>${finding.resource_type}</td>
+            <td>${finding.resource}</td>
+            <td>${finding.issue}</td>
+            <td>${finding.mitre}</td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
