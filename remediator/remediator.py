@@ -4,11 +4,13 @@ from botocore.exceptions import ClientError
 AWS_REGION = "us-east-1"
 TARGET_GROUP_NAME = "cloudsec-lab-intentionally-exposed-sg"
 TARGET_BUCKET_PREFIX = "cloudsec-lab-public-bucket"
+TARGET_IAM_POLICY_NAME = "CloudSecWildcardPolicy"
 
 print("CloudSec Remediator starting...\n")
 
 ec2 = boto3.client("ec2", region_name=AWS_REGION)
 s3 = boto3.client("s3", region_name=AWS_REGION)
+iam = boto3.client("iam")
 
 
 def remediate_security_group():
@@ -122,7 +124,68 @@ def remediate_s3_bucket():
     print("\nS3 Remediation Summary")
     print(f"Buckets remediated: {remediated_count}")
 
+def remediate_iam_policy():
+    print(f"\n[SAFE MODE] Only remediating IAM policy: {TARGET_IAM_POLICY_NAME}\n")
+
+    remediated_count = 0
+
+    try:
+        policies = iam.list_policies(Scope="Local")["Policies"]
+    except ClientError as e:
+        print(f"[ERROR] Could not list IAM policies: {e}")
+        return
+
+    for policy in policies:
+        policy_name = policy["PolicyName"]
+        policy_arn = policy["Arn"]
+
+        if policy_name != TARGET_IAM_POLICY_NAME:
+            continue
+
+        print(f"[TARGET] Found risky IAM policy: {policy_name}")
+
+        try:
+            entities = iam.list_entities_for_policy(
+                PolicyArn=policy_arn
+            )
+
+            for role in entities.get("PolicyRoles", []):
+                iam.detach_role_policy(
+                    RoleName=role["RoleName"],
+                    PolicyArn=policy_arn
+                )
+                print(f"[REMEDIATED] Detached policy from role: {role['RoleName']}")
+
+            for user in entities.get("PolicyUsers", []):
+                iam.detach_user_policy(
+                    UserName=user["UserName"],
+                    PolicyArn=policy_arn
+                )
+                print(f"[REMEDIATED] Detached policy from user: {user['UserName']}")
+
+            for group in entities.get("PolicyGroups", []):
+                iam.detach_group_policy(
+                    GroupName=group["GroupName"],
+                    PolicyArn=policy_arn
+                )
+                print(f"[REMEDIATED] Detached policy from group: {group['GroupName']}")
+
+            iam.delete_policy(PolicyArn=policy_arn)
+
+            print("[REMEDIATED] Deleted wildcard IAM policy")
+            print(f"Resource: {policy_name}")
+            print("-" * 50)
+
+            remediated_count += 1
+
+        except ClientError as e:
+            print(f"[ERROR] Could not remediate IAM policy {policy_name}: {e}")
+
+    print("\nIAM Remediation Summary")
+    print(f"Policies remediated: {remediated_count}")
+
 
 if __name__ == "__main__":
     remediate_security_group()
     remediate_s3_bucket()
+    remediate_iam_policy()
