@@ -15,3 +15,10 @@ services:
       - AWS_REGION=us-east-1
     volumes:
       - ~/.aws:/root/.aws:ro
+
+  dashboard-api:
+    build: ./dashboard-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./findings:/app/findings:ro
